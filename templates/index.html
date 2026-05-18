@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>EVinder</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="icon" href="{{ url_for('static', filename='EVinder.png') }}" type="image/x-icon">
+    <style>
+        body {
+            background-image: url("{{ url_for('static', filename='IH_Logo.png') }}");
+        }
+    </style>
+  </head>
+
+  <body>
+    <div class="grid">
+
+      <div class="box">
+
+        <div style="text-align: center; margin-bottom: 20px;">
+          <img src="{{ url_for('static', filename='EVinder.png') }}" 
+          alt="EVinder Logo" 
+          style="width: 100%; max-width: 550px; height: auto; border-radius: 10px;">
+        </div>
+
+        <p style="font-size: 1em;">Find a fair price for your used EV</p>
+        <small style="font-size: 12px; color: #aaa;">
+          Enter the car details below to get an estimated market price.
+        </small>
+
+        <form action="{{ url_for('predict') }}" method="post">
+
+          <select name="brand" id="brand-select" required onchange="updateModels()">
+            <option value="" disabled selected>Select Brand</option>
+            {% for b in brands %}
+              <option value="{{ b }}" {% if b == selected_brand %}selected{% endif %}>{{ b }}</option>
+            {% endfor %}
+          </select>
+
+
+          <select name="model" id="model-select" required>
+            <option value="" disabled selected>Select Model</option>
+          </select>
+
+
+          <select name="year" id="year-select" required disabled>
+            <option value="" disabled selected>Select Year</option>
+          </select>
+
+          <small style="font-size: 10px; color: #aaa;">
+            Available model: 2010 - 2026
+          </small>
+
+
+          <input
+            type="number"
+            name="mileage"
+            placeholder="Mileage (km, e.g. 45000)"
+            required="required"
+            min="1"
+            max="200000"
+            value="{{ selected_mileage or '' }}"
+          />
+
+          <select name="from_dealer" required="required">
+            <option value="" disabled selected>Seller Type</option>
+            <option value="1" {% if selected_dealer == 1 %}selected{% endif %}>Dealer</option>
+            <option value="0" {% if selected_dealer == 0 %}selected{% endif %}>Private</option>
+          </select>
+
+
+          <input
+            type="number"
+            name="chargers"
+            placeholder="Charging stations within 10km"
+            required="required"
+            min="0"
+            max="500"
+            value="{{ selected_chargers or '' }}"
+          />
+          <small style="color: #aaa;">
+            Not sure? Check 
+            <a href="https://openchargemap.org/site/poi" target="_blank" style="color: #caf0f8; text-decoration: underline;">OpenChargeMap</a> 
+            or use '36' (average numbers of Station in Germany)
+          </small>
+
+          <button type="submit" class="btn">Estimate</button>
+
+        </form>
+
+         {% if prediction_text %}
+          <div class="result-container">
+            <p style="font-size: 1.1em; margin-bottom: 5px;">Estimated Fair Price:</p>
+            <p style="font-size: 2.5em; font-weight: bold; color: #caf0f8;">{{ prediction_text }}</p>
+          </div>
+        {% endif %}
+
+      </div>
+
+    </div>
+
+<script>
+const fullMap = {{ full_map | tojson }};
+
+    function updateModels() {
+        const brand = document.getElementById('brand-select').value;
+        const modelSelect = document.getElementById('model-select');
+        const yearSelect = document.getElementById('year-select');
+
+        // Reset both Model and Year
+        modelSelect.innerHTML = '<option value="" disabled selected>Select Model</option>';
+        yearSelect.innerHTML = '<option value="" disabled selected>Select Year</option>';
+        yearSelect.disabled = true;
+
+        if (brand && fullMap[brand]) {
+            Object.keys(fullMap[brand]).forEach(model => {
+                const opt = new Option(model, model);
+                if (model === "{{ selected_model }}") opt.selected = true;
+                modelSelect.add(opt);
+            });
+
+            modelSelect.onchange = updateYears;
+            
+            if (modelSelect.value) updateYears();
+        }
+    }
+
+    function updateYears() {
+        const brand = document.getElementById('brand-select').value;
+        const model = document.getElementById('model-select').value;
+        const yearSelect = document.getElementById('year-select');
+
+        yearSelect.innerHTML = '<option value="" disabled selected>Select Year</option>';
+
+        if (brand && model && fullMap[brand][model]) {
+            yearSelect.disabled = false;
+            fullMap[brand][model].forEach(year => {
+                const opt = new Option(year, year);
+
+                if (year == "{{ selected_year }}") opt.selected = true; 
+                yearSelect.add(opt);
+            });
+        }
+    }
+
+
+    window.onload = function() {
+        const brandSelect = document.getElementById('brand-select');
+        const selectedBrand = "{{ selected_brand }}";
+        
+        if (selectedBrand) {
+            brandSelect.value = selectedBrand;
+            updateModels(); 
+        }
+    };
+</script>
+
+  </body>
+</html>

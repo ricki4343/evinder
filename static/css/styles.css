@@ -1,0 +1,81 @@
+body {
+	width: 100%;
+	height: 100%;
+	font-family: 'Helvetica';
+	background-color: #00b4d8;
+    background-image: url('/static/IH_Logo.png');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 600px;
+    background-attachment: fixed;
+	color: #fff;
+	text-align: center;
+	letter-spacing: 1.4px;
+	font-size: 20px;
+}
+
+input, select {
+    width: 100%;
+    max-width: 400px;
+    display: block;
+    margin: 15px auto;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    font-size: 16px;
+    transition: all 0.3s ease;
+}
+
+input:focus, select:focus {
+    outline: none;
+    transform: scale(1.02);
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+}
+
+small {
+    font-size: 12px;
+    color: #e0f7ff;
+    display: block;
+    margin-bottom: 8px;
+    text-align: center;
+    font-style: italic;
+}
+
+.grid {
+	width: 700px;
+	border: 1px solid #0077b6;
+	display: grid;
+	justify-content: center;
+	margin: 20px auto;
+}
+
+.box {
+    color: #fff;
+    background: rgba(0, 119, 182, 0.7); 
+    backdrop-filter: blur(10px);        
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;         
+    padding: 40px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+}
+.btn {
+    background-color: #fff;
+    color: #0077b6;
+    border: none;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.btn:hover {
+    background-color: #e0f7ff;
+}
+
+.result-container {
+    margin-top: 30px;
+    padding: 20px;
+    background: rgba(202, 240, 248, 0.2);
+    border-radius: 12px;
+    border-left: 5px solid #caf0f8;
+}

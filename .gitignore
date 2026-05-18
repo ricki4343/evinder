@@ -1,0 +1,15 @@
+*.csv
+*.pkl
+
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+.env
+venv/
+env/
+
+# OS junk
+.DS_Store
+Thumbs.db
